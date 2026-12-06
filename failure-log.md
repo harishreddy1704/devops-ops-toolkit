@@ -15,7 +15,6 @@ Entries marked (lab) were reproduced on my own RHEL 9.8 VM.
 
 ### 2026-12-06: CPU saturation from runaway processes (lab)
 
-### CPU saturation from runaway processes
 - **Symptom:** load average hit 8.16, 5.00, 2.31 on a 2-core VM (about 4x capacity), 0% idle, 0% I/O wait; the system became sluggish.
 - **Found by:** `uptime` showed load far above `nproc` (2); `top` showed all CPU in us/sy with wa at 0, so it was CPU-bound, not disk; `ps aux --sort=-%cpu` showed 8 `yes` processes; `ps -o pid,ppid,etime,cmd -C yes` showed they shared parent bash (PID 3349) and the same start time, so they came from one shell loop, not a service or cron job.
 - **Fix:** `pkill yes`. Load fell within minutes (1-minute average 1.36 while the 5- and 15-minute averages still showed the earlier spike).

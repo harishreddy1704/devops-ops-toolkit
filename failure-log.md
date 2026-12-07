@@ -25,3 +25,9 @@ Entries marked (lab) were reproduced on my own RHEL 9.8 VM.
 - **Found by:** `uptime` showed load far above `nproc` (2); `top` showed all CPU in us/sy with wa at 0, so it was CPU-bound, not disk; `ps aux --sort=-%cpu` showed 8 `yes` processes; `ps -o pid,ppid,etime,cmd -C yes` showed they shared parent bash (PID 3349) and the same start time, so they came from one shell loop, not a service or cron job.
 - **Fix:** `pkill yes`. Load fell within minutes (1-minute average 1.36 while the 5- and 15-minute averages still showed the earlier spike).
 - **Prevention:** alert on load per core (not raw load), set CPU limits on workloads (systemd `CPUQuota` or container limits), and find out who or what spawned the processes before assuming a single kill solves it.
+
+### 2026-12-07: Filesystem full, "No space left on device" (lab)
+- **Symptom:** a write failed with "No space left on device" and the filesystem could take no more data.
+- **Found by:** `df -h` showed /dev/loop0 at 100% (436M used, 728K available), so the problem was space, not a missing mount. `du -xh --max-depth=1 /mnt/lab` showed 407M of files, and `ls -lh` identified the single large file. The ~29M difference between df and du was filesystem overhead, not hidden data.
+- **Fix:** deleted the large file and confirmed with `df -h` that the space came back.
+- **Prevention:** alert on disk usage at around 80% (not at 100%), rotate and cap logs, put growing data (logs, uploads) on their own volume, and check `df -i` as well, since inode exhaustion gives the same error.
